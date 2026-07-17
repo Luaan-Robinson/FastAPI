@@ -5,8 +5,8 @@ from pydantic import BaseModel
 app = FastAPI()
 
 class Post(BaseModel):
-    title:
-    content:
+    title: str
+    content: str
 
 @app.get("/")
 def root():
@@ -17,6 +17,6 @@ def get_posts():
     return {"data": "According to all known laws of aviation..."}
 
 @app.post("/createposts")
-def create_posts(payload: dict = Body(...)):
+def create_posts(Post):
     print(payload)
     return {"new_post": f"title: {payload['title']} content: {payload['content']}"}     
