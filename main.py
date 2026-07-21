@@ -1,12 +1,26 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response, status, HTTPException
 from fastapi.params import Body
 from pydantic import BaseModel
+from typing import Optional
+from random import randrange
 
 app = FastAPI()
 
+# This is a schema, Luaan, do not forget
 class Post(BaseModel):
     title: str
     content: str
+    published: bool = True
+    rating: Optional[int] = None
+
+my_posts = [{"titele": "title of post 1", "content": "content of post 1", "id": 1}, {"title": "favorite foods", "content": "I like pizza", "id": 2}]
+
+def find_post(id):
+    for p in my_posts:
+        if p["id"] == id:
+            return p
+
+
 
 @app.get("/")
 def root():
@@ -14,9 +28,24 @@ def root():
 
 @app.get("/posts")
 def get_posts():
-    return {"data": "According to all known laws of aviation..."}
+    return {"data": my_posts}
 
-@app.post("/createposts")
-def create_posts(Post):
-    print(payload)
-    return {"new_post": f"title: {payload['title']} content: {payload['content']}"}     
+@app.post("/posts", status_code=201)
+def create_posts(post: Post):
+    post_dict =post.dict()
+    post_dict["id"] = randrange(0, 10000000)
+    my_posts.append(post_dict)
+    return {"data": post_dict}     
+
+@app.get("/posts/{id}")
+def get_posts(id: int, response: Response):
+
+    post = find_post(id)
+    if not post:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                             detail=f"post with id: {id} was not found")
+        # response.status_code = status.HTTP_404_NOT_FOUND
+        # return {'message': f"post with id: {id} was not found"}
+    else:
+        return {"post_detail": f"{post}"}
+
